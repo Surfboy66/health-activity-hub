@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f766e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Health Hub" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>Health Activity Hub</title>
+    <link rel="manifest" href="manifest.webmanifest?v=9" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="stylesheet" href="styles.css?v=9" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="currentDate">Today</p>
+          <h1>Health Hub</h1>
+        </div>
+        <button class="icon-button" id="quickExport" type="button" aria-label="Export all data" title="Export all data">
+          <span aria-hidden="true">&darr;</span>
+        </button>
+      </header>
+
+      <main>
+        <section class="view is-active" id="view-today" aria-labelledby="tab-today">
+          <div class="summary-grid" id="summaryGrid"></div>
+          <div class="section-heading">
+            <h2>Today</h2>
+            <span id="todayEntryCount">0 entries</span>
+          </div>
+          <div class="timeline" id="todayTimeline"></div>
+        </section>
+
+        <section class="view" id="view-biometrics" aria-labelledby="tab-biometrics">
+          <form class="panel" id="biometricForm">
+            <div class="section-heading">
+              <h2>Biometrics</h2>
+              <button class="primary-button" type="submit">Save</button>
+            </div>
+            <div class="form-grid">
+              <label>
+                Date
+                <input id="biometricDate" name="date" type="date" required />
+              </label>
+              <label>
+                Time
+                <input id="biometricTime" name="time" type="time" required />
+              </label>
+              <label>
+                Weight
+                <div class="unit-field">
+                  <input name="weight" type="number" inputmode="decimal" min="0" step="0.1" placeholder="82.4" />
+                  <span>kg</span>
+                </div>
+              </label>
+              <label>
+                Blood pressure
+                <div class="split-field">
+                  <input name="systolic" type="number" inputmode="numeric" min="0" step="1" placeholder="120" aria-label="Systolic" />
+                  <span>/</span>
+                  <input name="diastolic" type="number" inputmode="numeric" min="0" step="1" placeholder="80" aria-label="Diastolic" />
+                </div>
+              </label>
+              <label>
+                Heart rate
+                <div class="unit-field">
+                  <input name="heartRate" type="number" inputmode="numeric" min="0" step="1" placeholder="62" />
+                  <span>bpm</span>
+                </div>
+              </label>
+            </div>
+          </form>
+          <div class="section-heading">
+            <h2>History</h2>
+            <button class="ghost-button" type="button" id="exportBiometrics">CSV</button>
+          </div>
+          <div class="entry-list" id="biometricList"></div>
+        </section>
+
+        <section class="view" id="view-activities" aria-labelledby="tab-activities">
+          <form class="panel" id="activityForm">
+            <div class="section-heading">
+              <h2>Activities</h2>
+              <button class="primary-button" type="submit">Save</button>
+            </div>
+            <div class="activity-picker" role="radiogroup" aria-label="Activity type">
+              <label><input type="radio" name="type" value="Walk" checked /><span>Walk</span></label>
+              <label><input type="radio" name="type" value="Run" /><span>Run</span></label>
+              <label><input type="radio" name="type" value="Swim" /><span>Swim</span></label>
+              <label><input type="radio" name="type" value="Gym" /><span>Gym</span></label>
+              <label><input type="radio" name="type" value="Cycle" /><span>Cycle</span></label>
+              <label><input type="radio" name="type" value="Other" /><span>Other</span></label>
+            </div>
+            <div class="form-grid">
+              <label>
+                Date
+                <input id="activityDate" name="date" type="date" required />
+              </label>
+              <label>
+                Time
+                <input id="activityTime" name="time" type="time" required />
+              </label>
+              <label>
+                Duration
+                <div class="unit-field">
+                  <input name="duration" type="number" inputmode="numeric" min="0" step="1" placeholder="45" />
+                  <span>min</span>
+                </div>
+              </label>
+              <label>
+                Distance
+                <div class="unit-field">
+                  <input name="distance" type="number" inputmode="decimal" min="0" step="0.1" placeholder="5.2" />
+                  <span>km</span>
+                </div>
+              </label>
+              <label>
+                Intensity
+                <select name="intensity">
+                  <option value="Easy">Easy</option>
+                  <option value="Moderate" selected>Moderate</option>
+                  <option value="Hard">Hard</option>
+                </select>
+              </label>
+              <label class="wide">
+                Session notes
+                <textarea class="session-notes" name="note" rows="7" placeholder="Gym: squats 3x8, bench 3x10. Swim: 10 x 100m, rest 30 sec. Add route, pace, how it felt, or anything useful."></textarea>
+              </label>
+            </div>
+          </form>
+          <div class="section-heading">
+            <h2>Log</h2>
+            <button class="ghost-button" type="button" id="exportActivities">CSV</button>
+          </div>
+          <div class="entry-list" id="activityList"></div>
+        </section>
+
+        <section class="view" id="view-trends" aria-labelledby="tab-trends">
+          <div class="section-heading">
+            <h2>Trends</h2>
+            <span id="trendRangeLabel">Daily</span>
+          </div>
+          <div class="trend-controls" aria-label="Trend period">
+            <button class="trend-mode is-active" type="button" data-trend-mode="daily">30D</button>
+            <button class="trend-mode" type="button" data-trend-mode="weekly">12W</button>
+            <button class="trend-mode" type="button" data-trend-mode="monthly">12M</button>
+            <button class="trend-mode" type="button" data-trend-mode="yearly">5Y</button>
+          </div>
+          <div class="trend-summary" id="trendSummary"></div>
+          <div class="trend-stack">
+            <article class="chart-panel">
+              <h3>Weight</h3>
+              <div class="chart" id="weightChart"></div>
+            </article>
+            <article class="chart-panel is-clickable" id="bloodPressureTrendCard" role="button" tabindex="0" aria-label="Open blood pressure detail">
+              <h3>Blood pressure</h3>
+              <div class="chart" id="bloodPressureChart"></div>
+            </article>
+            <article class="chart-panel">
+              <h3>Heart rate</h3>
+              <div class="chart" id="heartRateChart"></div>
+            </article>
+            <article class="chart-panel">
+              <h3>Activity minutes</h3>
+              <div class="chart" id="activityChart"></div>
+            </article>
+            <article class="chart-panel">
+              <h3>Activity distance</h3>
+              <div class="chart" id="activityDistanceChart"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-blood-pressure-detail" aria-labelledby="bloodPressureDetailTitle">
+          <div class="detail-topbar">
+            <button class="detail-icon-button" id="backToTrends" type="button" aria-label="Back to Trends">&larr;</button>
+            <h2 id="bloodPressureDetailTitle">Blood Pressure</h2>
+            <button class="detail-icon-button" id="addBloodPressureReading" type="button" aria-label="Add blood pressure reading">+</button>
+          </div>
+          <div class="bp-detail-controls" aria-label="Blood pressure period">
+            <button class="bp-detail-mode is-active" type="button" data-bp-detail-mode="day">D</button>
+            <button class="bp-detail-mode" type="button" data-bp-detail-mode="week">W</button>
+            <button class="bp-detail-mode" type="button" data-bp-detail-mode="month">M</button>
+            <button class="bp-detail-mode" type="button" data-bp-detail-mode="sixMonth">6M</button>
+            <button class="bp-detail-mode" type="button" data-bp-detail-mode="year">Y</button>
+          </div>
+          <div class="bp-detail-stats">
+            <article>
+              <span class="bp-dot systolic-dot"></span>
+              <small>Systolic</small>
+              <strong id="bpSystolicRange">-</strong>
+            </article>
+            <article>
+              <span class="bp-dot diastolic-dot"></span>
+              <small>Diastolic</small>
+              <strong><span id="bpDiastolicRange">-</span> <em>mmHg</em></strong>
+            </article>
+          </div>
+          <p class="bp-date-range" id="bpDateRange">No readings yet</p>
+          <div class="bp-detail-chart" id="bpDetailChart"></div>
+        </section>
+
+        <section class="view" id="view-data" aria-labelledby="tab-data">
+          <div class="panel">
+            <div class="section-heading">
+              <h2>Data</h2>
+              <span id="storageStatus">Stored on this device</span>
+            </div>
+            <div class="data-actions">
+              <button class="primary-button" type="button" id="exportJson">Export JSON</button>
+              <label class="file-button">
+                Import JSON
+                <input id="importJson" type="file" accept="application/json,.json" />
+              </label>
+              <button class="danger-button" type="button" id="clearData">Clear</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>Future hub modules</h2>
+            <div class="module-grid">
+              <span>Blood results</span>
+              <span>Medications</span>
+              <span>Appointments</span>
+              <span>Sleep</span>
+              <span>Nutrition</span>
+              <span>Reports</span>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <nav class="tabs" aria-label="Primary">
+        <button class="tab is-active" id="tab-today" data-view="today" type="button">Today</button>
+        <button class="tab" id="tab-biometrics" data-view="biometrics" type="button">Vitals</button>
+        <button class="tab" id="tab-activities" data-view="activities" type="button">Activity</button>
+        <button class="tab" id="tab-trends" data-view="trends" type="button">Trends</button>
+        <button class="tab" id="tab-data" data-view="data" type="button">Data</button>
+      </nav>
+    </div>
+
+    <template id="emptyTemplate">
+      <div class="empty-state">
+        <strong>No entries yet</strong>
+        <span>Your saved records will appear here.</span>
+      </div>
+    </template>
+
+    <script src="app.js?v=9" defer></script>
+  </body>
+</html>
